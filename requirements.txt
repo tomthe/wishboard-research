@@ -1,0 +1,11 @@
+# Python 3.14. Versions are the ones this pipeline was developed with.
+# torch: install the build for your CUDA version from https://pytorch.org (developed with 2.9.1+cu130).
+torch>=2.9
+numpy>=2.4
+polars>=1.36
+pyarrow>=22
+scipy>=1.17
+onnx>=1.23
+onnxruntime>=1.30
+tokenizers>=0.23
+wordfreq>=3.1

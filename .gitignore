@@ -1,0 +1,19 @@
+# Large or generated: data, experiment runs, exported models, built APKs
+/data/
+/runs/
+/export/
+/apk/
+/dist/
+
+# Python
+/.venv/
+__pycache__/
+*.pyc
+
+# Machine-specific settings (toolchain paths), see tools/local.env.example
+/tools/local.env
+
+# Usage logs and collected swipes must never be committed, wherever they are put
+usage-*.jsonl
+usage-*.jsonl.gz
+swipes-*.jsonl

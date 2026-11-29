@@ -1,0 +1,6 @@
+Wishboard research pipeline
+Copyright 2026 Tom Theile
+
+Licensed under the Apache License, Version 2.0 (see LICENSE). The model files produced by this
+pipeline and published as releases are licensed separately under MIT (see LICENSE-MODEL and
+MODEL_CARD.md). Downloaded datasets are not part of this repository and keep their own licences.
