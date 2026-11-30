@@ -170,7 +170,7 @@ unit test). The export itself checks ONNX against PyTorch and the Python BPE por
 `tokenizers`.
 
 `build_apk.sh` names its output `wishboard-<ver>-debug.apk` (older files in `apk/` were named by
-hand). The app id is `de.tomthe.wishboard` (debug: `.debug`), so it installs next to FlorisBoard.
+hand). The app id is `de.tomthe.wishboard.german` (debug: `.debug`), app name WishBoard-German, so it installs next to FlorisBoard.
 There is no Android emulator on the development server, so on-device testing happens on a real phone.
 
 ---

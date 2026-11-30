@@ -1,4 +1,4 @@
-# Draft F-Droid build recipe for Wishboard (for fdroiddata: metadata/de.tomthe.wishboard.yml).
+# Draft F-Droid build recipe for WishBoard-German (for fdroiddata: metadata/de.tomthe.wishboard.german.yml).
 # NOT SUBMITTED. Based on FlorisBoard's recipe (metadata/dev.patrickgold.florisboard.yml, build 0.5.2),
 # adapted to v0.6.0-alpha02's toolchain (gradle/tools.versions.toml: NDK 26.1.10909125 = r26b,
 # CMake 4.0.2, Rust 1.83.0) and to Wishboard's model download.
@@ -6,7 +6,7 @@
 # Before submitting:
 #   - make both repositories public (the build and the model download need anonymous access);
 #   - tag the release in the app repo (v0.1.0) and put its commit hash below;
-#   - test locally with fdroidserver: `fdroid build -v -l de.tomthe.wishboard` and `fdroid lint`;
+#   - test locally with fdroidserver: `fdroid build -v -l de.tomthe.wishboard.german` and `fdroid lint`;
 #   - expect review questions about (a) the model download in prebuild (a pinned URL with a SHA-256 check,
 #     made by the public wishboard-research pipeline) and (b) onnxruntime-android, a prebuilt AAR from
 #     Maven Central (MIT). If (a) is refused, the alternative is committing the model zip to the app repo.
@@ -18,7 +18,7 @@ AuthorName: Tom Theile
 SourceCode: https://github.com/tomthe/wishboard
 IssueTracker: https://github.com/tomthe/wishboard/issues
 
-AutoName: Wishboard
+AutoName: WishBoard-German
 
 RepoType: git
 Repo: https://github.com/tomthe/wishboard
