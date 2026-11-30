@@ -14,7 +14,14 @@ if [ "${1:-}" = "--release" ]; then
     TAG="${2:?release tag, e.g. model-v4s}"
     TREE="${3:-${BUILD_TREE:?set BUILD_TREE in tools/local.env}}"
     TMP="$(mktemp -d)"
-    gh release download "$TAG" -R "${MODEL_REPO:-tomthe/wishboard-research}" -p 'wishboard-model-*.zip' -D "$TMP"
+    REPO="${MODEL_REPO:-tomthe/wishboard-research}"
+    if command -v gh >/dev/null; then
+        gh release download "$TAG" -R "$REPO" -p 'wishboard-model-*.zip' -D "$TMP"
+    else
+        # without gh: works once the repository is public (release assets are then downloadable anonymously)
+        curl -fsSL -o "$TMP/wishboard-model-${TAG#model-}.zip" \
+            "https://github.com/$REPO/releases/download/$TAG/wishboard-model-${TAG#model-}.zip"
+    fi
     SRC="$(ls "$TMP"/wishboard-model-*.zip)"
 else
     SRC="${1:?export folder or model zip}"
