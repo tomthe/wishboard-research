@@ -60,6 +60,7 @@ def main():
     ap.add_argument("--trunc-frac", type=float, default=0.15, help="at most this share of the frames is cut")
     ap.add_argument("--short-repeat", type=int, default=0, help="extra repeats per epoch of real swipes of short words")
     ap.add_argument("--short-len", type=int, default=4, help="short word: at most this many keys")
+    ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--final", action="store_true", help="no cross-validation: tune on all real swipes, write final.pt")
     args = ap.parse_args()
 
@@ -94,7 +95,7 @@ def main():
     real_tl = np.load(args.real + ".npz")["target_lengths"]
 
     def tune(train_rows, test_rows, name):
-        torch.manual_seed(0)
+        torch.manual_seed(args.seed)
         model = Encoder(ck["d"], ck["layers"]).to(dev)
         model.load_state_dict(ck["model"])
         rows = np.tile(train_rows, args.repeat)
@@ -105,7 +106,7 @@ def main():
         tr = SwipeSet(base + extra + [real], dev)
         te = SwipeSet([take_rows(args.real + ".npz", idx=test_rows)], dev) if len(test_rows) else None
         before = evaluate(model, te)[0] if te else float("nan")
-        gen = torch.Generator(device=dev).manual_seed(0)
+        gen = torch.Generator(device=dev).manual_seed(args.seed)
         total = (int(len(batches(tr, args.bs, True, gen)) * 1.03) + 1) * args.epochs
         opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
         sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=total, pct_start=0.1)

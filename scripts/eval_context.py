@@ -46,6 +46,9 @@ def main():
     ap.add_argument("--fold-ckpts", default=None, help="directory from finetune_cv.py (fold{k}.pt, folds.npy): every swipe is read by the encoder that was not tuned on its session")
     ap.add_argument("--dump-errors", default=None, help="write every with-context error with the scores of target and winner to this file")
     ap.add_argument("--only", default=None, help="'formable' / 'unformable': restrict to that subset (simulated sets)")
+    ap.add_argument("--ens-fold-ckpts", default="", help="comma-separated further fold-checkpoint directories (same folds.npy): average the encoders' probabilities")
+    ap.add_argument("--ens-ckpts", default="", help="comma-separated further checkpoints whose probabilities are averaged in (no folds)")
+    ap.add_argument("--ens-mode", default="word", help="'word': the first encoder searches, the others re-score its shortlist (mean CTC log-prob); 'frame': average per frame (fails: CTC spikes differ in timing)")
     ap.add_argument("--save-feats", default=None, help="pickle the per-swipe candidate scores here (for scripts/sweep_lmweight.py)")
     args = ap.parse_args()
     from swipedec.gpuwait import wait_for_gpu
@@ -102,16 +105,34 @@ def main():
             fk = torch.load(Path(args.fold_ckpts) / f"fold{f}.pt", map_location=dev)
             encs[f] = Encoder(fk["d"], fk["layers"]).to(dev).eval()
             encs[f].load_state_dict(fk["model"])
-    logps = [None] * len(rows)
-    with torch.no_grad():
-        for f, e in encs.items():
-            pos = np.nonzero(row_fold == f)[0]
-            for i in range(0, len(pos), 128):
-                idx = torch.from_numpy(rows[pos[i:i + 128]]).to(dev)
-                xy, L, mask = ds.batch(idx)
-                out = e(featurize(xy, mask, ds.aspect[idx]), L).cpu().numpy()
-                for j, n in enumerate(L.cpu().numpy()):
-                    logps[pos[i + j]] = out[j, :n].astype(np.float64)
+    def load_enc(path):
+        k_ = torch.load(path, map_location=dev)
+        e_ = Encoder(k_["d"], k_["layers"]).to(dev).eval()
+        e_.load_state_dict(k_["model"])
+        return e_
+
+    def run_encs(encs):
+        out_l = [None] * len(rows)
+        with torch.no_grad():
+            for f, e in encs.items():
+                pos = np.nonzero(row_fold == f)[0]
+                for i in range(0, len(pos), 128):
+                    idx = torch.from_numpy(rows[pos[i:i + 128]]).to(dev)
+                    xy, L, mask = ds.batch(idx)
+                    out = e(featurize(xy, mask, ds.aspect[idx]), L).cpu().numpy()
+                    for j, n in enumerate(L.cpu().numpy()):
+                        out_l[pos[i + j]] = out[j, :n].astype(np.float64)
+        return out_l
+
+    members = [run_encs(encs)]
+    for d_ in [x for x in args.ens_fold_ckpts.split(",") if x]:
+        members.append(run_encs({f: load_enc(Path(d_) / f"fold{f}.pt") for f in encs}))
+    for c_ in [x for x in args.ens_ckpts.split(",") if x]:
+        members.append(run_encs({f: load_enc(c_) for f in encs}))
+    if len(members) == 1 or args.ens_mode == "word":
+        logps = members[0]
+    else:   # average of the probabilities, per frame
+        logps = [np.logaddexp.reduce(np.stack([m[k] for m in members]), axis=0) - np.log(len(members)) for k in range(len(rows))]
 
     feats = []  # per swipe: list of (word, ctc, log_freq, lm)
     with torch.no_grad():
@@ -125,6 +146,20 @@ def main():
                 picked = cands[: args.shortlist]
                 if args.compound_shortlist:
                     picked = picked + [c for c in cands[args.shortlist:] if c[0] not in in_lex][: args.compound_shortlist]
+                if len(members) > 1 and args.ens_mode == "word" and picked:
+                    import torch.nn.functional as F_
+                    seqs = [key_sequence(w, row_layout[k]) or [1] for w, _, _ in picked]
+                    tg = torch.tensor([c for q in seqs for c in q], dtype=torch.long)
+                    tl_ = torch.tensor([len(q) for q in seqs], dtype=torch.long)
+                    tot_ = np.array([c for _, c, _ in picked])
+                    for m in members[1:]:
+                        lp_ = torch.from_numpy(m[k]).float()
+                        T_ = lp_.shape[0]
+                        nll = F_.ctc_loss(lp_[:, None, :].expand(T_, len(seqs), lp_.shape[1]), tg,
+                                          torch.full((len(seqs),), T_, dtype=torch.long), tl_, reduction="none")
+                        tot_ = tot_ + np.maximum(-nll.numpy(), -1e4)
+                    tot_ = tot_ / len(members)
+                    picked = [(w, float(c), lf) for (w, _, lf), c in zip(picked, tot_)]
                 for w, ctc, lf in picked:
                     short.setdefault(w, (ctc, lf))
                     cap = w[:1].upper() + w[1:]     # any word may have to be capitalised (sentence start)

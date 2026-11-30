@@ -16,8 +16,8 @@ note() { echo "$(date +%H:%M) $*" | tee -a runs/sw/lane.log; }
 EV="--lm runs/lm_de_v0/last.pt --lm-data data/lm/de --lexicon data/lex/de_lexicon.parquet --weights 0.8,0.0,0.6 --vocab-size 543212 --max-context 16 --shortlist 24 --beam 100"
 
 evalcv() {
-  local name=$1 dir=$2
-  $PY scripts/eval_context.py --ckpt $INIT --fold-ckpts $dir $EV --data data/proc/s5_de --save-feats runs/sw/cv_$name.pkl > runs/sw/cv_$name.txt 2>&1
+  local name=$1 dir=$2; shift 2
+  $PY scripts/eval_context.py --ckpt $INIT --fold-ckpts $dir $EV "$@" --data data/proc/s5_de --save-feats runs/sw/cv_$name.pkl > runs/sw/cv_$name.txt 2>&1
   printf "%s\tcv\t%s\t%s\n" "$(date +%H:%M)" "$name" "$($PY scripts/summ_feats.py runs/sw/cv_$name.pkl | sed 's/.*top-3:  //')" >> $RES
   note "evalcv $name: $(tail -1 $RES)"
 }

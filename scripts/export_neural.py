@@ -39,7 +39,7 @@ from swipedec.model import Encoder, featurize  # noqa: E402
 from prep_own import Geometry, resample  # noqa: E402
 
 # decoder settings baked into the prototype (see runs/latency_limits)
-BEAM, SHORTLIST, MAX_CONTEXT, LM_WEIGHT, SHORTLIST_FREQ_WEIGHT = 100, 24, 16, 0.8, 0.6
+BEAM, SHORTLIST, MAX_CONTEXT, LM_WEIGHT, SHORTLIST_FREQ_WEIGHT = 150, 24, 16, 0.8, 0.6
 VOCAB_SIZE, LAYOUT = 300_000, "qwertz"
 # compound search (runs/comp2): part table, open heads, own beam, penalty on the final score of built words
 PARTS, OPEN_HEADS, COMPOUND_BEAM, NOVEL_PEN = "data/lex/de_parts_t4.parquet", 100_000, 200, 4.0
@@ -309,7 +309,7 @@ def main():
     ap.add_argument("--lm", default="runs/lm_de_v0/last.pt")
     ap.add_argument("--lm-data", default="data/lm/de")
     ap.add_argument("--lexicon", default="data/lex/de_lexicon.parquet")
-    ap.add_argument("--own", default="data/own collection")
+    ap.add_argument("--own", default="data/own_collection")
     ap.add_argument("--n-golden", type=int, default=60)
     ap.add_argument("--shrink", action="store_true", help="smaller language-model file: no duplicate table, weights stored as float16 (see shrink_onnx)")
     ap.add_argument("--vocab-size", type=int, default=VOCAB_SIZE, help="most frequent lexicon words to ship")
