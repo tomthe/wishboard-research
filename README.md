@@ -154,8 +154,8 @@ share one GPU, so the training scripts wait for free memory (`gpuwait.py`) inste
 ./.venv/Scripts/python.exe -X utf8 scripts/export_neural.py --out export/neural_X \
     --enc runs/<run>/best.pt --lm runs/lm_de_v0/last.pt --shrink
 tools/install_assets.sh export/neural_X                       # → app checkout: assets + test resources
-tools/build_apk.sh :app:testDebugUnitTest --tests '*SwipeDecoderGoldenTest'   # Kotlin vs Python
-tools/build_apk.sh                                            # assembleDebug → apk/
+tools/build_apk.sh :app:testGermanDebugUnitTest --tests '*SwipeDecoderGoldenTest'   # Kotlin vs Python
+tools/build_apk.sh                                            # assembleGermanDebug → apk/
 tools/package_model.sh export/neural_X X                      # → dist/wishboard-model-X.zip for a release
 ```
 
@@ -169,8 +169,10 @@ compound parts), `tokenizer.txt` (BPE vocab and merges) and `golden.json` (refer
 unit test). The export itself checks ONNX against PyTorch and the Python BPE port against
 `tokenizers`.
 
-`build_apk.sh` names its output `wishboard-<ver>-debug.apk` (older files in `apk/` were named by
-hand). The app id is `de.tomthe.wishboard.german` (debug: `.debug`), app name WishBoard-German, so it installs next to FlorisBoard.
+`build_apk.sh` names its output `wishboard-german-<ver>-debug.apk` (older files in `apk/` were named by
+hand). The app is built in editions (Gradle product flavors); the only one so far is `german`: app id
+`de.tomthe.wishboard.german` (debug: `.debug`), app name WishBoard-German, model inside the APK
+(`app/src/german/assets/`). It installs next to FlorisBoard.
 There is no Android emulator on the development server, so on-device testing happens on a real phone.
 
 ---

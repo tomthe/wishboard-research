@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Put the decoder model files into the app checkout (they are not in git).
+# Put the decoder model files into the app checkout (they are not in git), for the German edition.
 #
 #   tools/install_assets.sh export/neural_v4s            # an export folder (scripts/export_neural.py)
 #   tools/install_assets.sh dist/wishboard-model-v4s.zip # a model bundle (tools/package_model.sh / a release)
@@ -33,7 +33,7 @@ if [ -f "$SRC" ]; then
     unzip -q "$SRC" -d "$DIR"
     SRC="$DIR"
 fi
-ASSETS="$TREE/app/src/main/assets/swipe_neural"
+ASSETS="$TREE/app/src/german/assets/swipe_neural"   # the German edition bundles the model
 TESTRES="$TREE/app/src/test/resources/swipe_neural"
 mkdir -p "$ASSETS" "$TESTRES"
 cp "$SRC/encoder.onnx" "$SRC/lm.onnx" "$SRC/lexicon.bin" "$SRC/tokenizer.txt" "$ASSETS/"

@@ -29,7 +29,7 @@ Builds:
     commit: v0.1.0
     subdir: app
     gradle:
-      - yes
+      - german
     srclibs:
       - rustup@1.27.1
     prebuild:

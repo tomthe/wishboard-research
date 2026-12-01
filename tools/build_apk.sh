@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Build the Wishboard app (debug APK) without admin rights or an emulator.
+# Build the WishBoard app (debug APK of the German edition) without admin rights or an emulator.
 #
-#   tools/build_apk.sh                           # gradlew assembleDebug, then copy the APK to apk/
-#   tools/build_apk.sh :app:compileDebugKotlin   # any other gradle task(s): just run them
+#   tools/build_apk.sh                                 # gradlew assembleGermanDebug, then copy the APK to apk/
+#   tools/build_apk.sh :app:compileGermanDebugKotlin   # any other gradle task(s): just run them
+#
+# Gradle task names include the edition (product flavor): assembleGermanRelease, testGermanDebugUnitTest, ...
 #
 # Paths (app checkout, JDK, Android SDK, Rust, Gradle home) come from tools/local.env; copy
 # tools/local.env.example to start. The variables only apply to this script's processes.
@@ -23,10 +25,10 @@ cd "$BUILD_TREE"
 if [ $# -gt 0 ]; then
     exec ./gradlew --no-daemon --console=plain "$@"
 fi
-./gradlew --no-daemon --console=plain assembleDebug
-APK=app/build/outputs/apk/debug/app-debug.apk
+./gradlew --no-daemon --console=plain assembleGermanDebug
+APK=app/build/outputs/apk/german/debug/app-german-debug.apk
 VER=$(grep '^projectVersionName=' gradle.properties | cut -d= -f2)
-OUT="$PROJECT/apk/wishboard-$VER-debug.apk"
+OUT="$PROJECT/apk/wishboard-german-$VER-debug.apk"
 mkdir -p "$PROJECT/apk"
 cp "$APK" "$OUT"
 ls -la "$OUT"
