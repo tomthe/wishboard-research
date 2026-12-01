@@ -99,7 +99,8 @@ class Lexicon:
             self.jump_nodes[k] = np.asarray(nodes, dtype=np.int64)
             self.jump_keys[k] = np.asarray(keys, dtype=np.int64)
 
-    def decode(self, logp, beam=100, compounds=False, compound_pen=0.0, prune_weight=0.5, max_parts=3, compound_beam=40):
+    def decode(self, logp, beam=100, compounds=False, compound_pen=0.0, prune_weight=0.5, max_parts=3, compound_beam=40,
+               emit_prune=None):
         """logp [T, N_CLASSES] -> list of (word, ctc_log_prob, log_prior).
 
         Standard CTC prefix search where a prefix is a trie node (plus, for
@@ -108,6 +109,10 @@ class Lexicon:
         blank and non-blank mass. Compound hypotheses get a beam of their own
         (pruned on ctc + prune_weight * prior): unlike a word they can continue
         with any key, so in a shared beam they would crowd real words out.
+
+        emit_prune: extend a prefix by a key (or jump into a compound part with it) only in frames where that
+        key's log probability is at least this; None searches everything. Most keys are near zero in any
+        frame, so this saves most of the work (the app's search does the same: LexiconTrie.emitPrune).
         """
         NN = self.n_nodes
         nodes = np.zeros(1, dtype=np.int64)
@@ -120,6 +125,9 @@ class Lexicon:
             tot = np.logaddexp(pb, pnb)
             ch = self.children[nodes][:, 1:]
             bi, ki = np.nonzero(ch >= 0)
+            if emit_prune is not None:
+                ok = lp[ki + 1] >= emit_prune
+                bi, ki = bi[ok], ki[ok]
             c_nodes = [nodes, ch[bi, ki]]
             c_hist = [hist, hist[bi]]
             c_pb = [tot + lp[0], np.full(len(bi), NEG)]
@@ -136,10 +144,14 @@ class Lexicon:
                         h_prior.append(h_prior[h] + self.mod_lp[n] + compound_pen)
                     k = int(self.node_key[n])
                     jn = self.jump_nodes[k]
+                    jk = self.jump_keys[k]
+                    if emit_prune is not None:
+                        ok = lp[jk] >= emit_prune
+                        jn, jk = jn[ok], jk[ok]
                     c_nodes.append(jn)
                     c_hist.append(np.full(len(jn), nh, dtype=np.int64))
                     c_pb.append(np.full(len(jn), NEG))
-                    c_pnb.append(tot[s] + lp[self.jump_keys[k]])
+                    c_pnb.append(tot[s] + lp[jk])
             c_nodes, c_hist = np.concatenate(c_nodes), np.concatenate(c_hist)
             state, inv = np.unique(c_hist * NN + c_nodes, return_inverse=True)
             pb = np.full(len(state), NEG)

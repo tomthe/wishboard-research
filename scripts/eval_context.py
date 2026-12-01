@@ -40,6 +40,7 @@ def main():
     ap.add_argument("--open-heads", type=int, default=0, help="also allow the N most frequent lexicon words (4+ letters) as compound heads")
     ap.add_argument("--prune-weight", type=float, default=0.5)
     ap.add_argument("--compound-beam", type=int, default=40)
+    ap.add_argument("--emit-prune", type=float, default=None, help="search: extend by a key only in frames where its log probability is at least this (the app's LexiconTrie.emitPrune)")
     ap.add_argument("--novel-pen", type=float, default=0.0, help="subtracted from the final score of words that are not in the lexicon (built compounds)")
     ap.add_argument("--compound-shortlist", type=int, default=0, help="also pass the N best built compounds to the language model, beyond --shortlist")
     ap.add_argument("--weights", default=None, help="'LM,freq[,freq_nocontext]': use these fixed weights and score every swipe instead of tuning on half")
@@ -140,7 +141,7 @@ def main():
             for k in range(len(rows)):
                 cands = lexs[row_layout[k]].decode(logps[k], args.beam, compounds=bool(args.parts),
                                                    compound_pen=args.compound_pen, prune_weight=args.prune_weight,
-                                                   compound_beam=args.compound_beam)
+                                                   compound_beam=args.compound_beam, emit_prune=args.emit_prune)
                 cands.sort(key=lambda c: -(c[1] + 0.6 * c[2]))
                 short = {}
                 picked = cands[: args.shortlist]
