@@ -231,7 +231,9 @@ undone first when the word list knows the word in lower case ("Der" → "der"). 
 reviewed and removed in Settings → Dictionary.
 
 The decoder reads both enabled user dictionaries (entries with a German locale or none) at load
-time and again at most once a minute or right after a tap. Each word gets a bonus of
+time, right after a tap, and when a request finds them older than a minute (edits in the settings).
+The re-reads run on a background thread, so a swipe never waits for the database; the request that
+triggers one still uses the words read before. Each word gets a bonus of
 `2.5 × strength / 255` log units on the final score and in the shortlist ranking, and it is exempt
 from the novel-word penalty. Words missing from `lexicon.bin` go into a small extra trie
 (`LexiconTrie.fromWords`) that is searched alongside it. This part is Kotlin-only. With no user
