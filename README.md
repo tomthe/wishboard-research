@@ -1,5 +1,17 @@
 # Wishboard research pipeline
 
+This is a Android keyboard app, a fork of [FlorisBoard](https://github.com/florisboard/florisboard), but with better glide-typing (or swipe typing or "wischen" in German) support for German. I couldn't find a good open-source glide-typing keyboard for Android, so I told Claude to create one for me. I provided several hundred human "swipes" and we also used the Futo  [Dataset](https://swipe.futo.tech/). (BTW: Futo is also a great keyboard, but ther German swiping is abysmal). Then we simulated a few million synthetic swipes of the 200 000 most common German words and trained a small language model. We also added support for compound words, which most keyboards lack.
+The result is a really good! 
+
+I might add other languages in the future.
+
+This repository contains the data creation and model training code. The [other repository](https://github.com/tomthe/wishboard) contains the actual app.
+
+Disclaimer: This repository contains mostly AI-written code!
+
+
+# AI-readme
+
 A German-first swipe ("glide") decoder for Android, built into Wishboard, a fork of
 [FlorisBoard](https://github.com/florisboard/florisboard). It covers the whole path: collecting
 swipes, simulating more of them, training the models, exporting them to ONNX, and running them in
@@ -187,6 +199,7 @@ Our code is under `app/src/main/kotlin/dev/patrickgold/florisboard/ime/`:
 | `swipeneural/OrtModels.kt` | ONNX Runtime wrappers for the encoder and the cached-KV LM step |
 | `swipeneural/NeuralGlide.kt` | Singleton: loads assets in the background, captures raw touch points with timestamps, decodes a finished gesture; reads the user dictionaries into the decoder and adds words picked from the bar (`learnPickedWord`) |
 | `swipeneural/GlideAlternativeCandidate.kt` | Alternatives shown in the suggestion bar after a glide |
+| `swipeneural/NextWordCandidate.kt` | A predicted next word in the suggestion bar (see [Next-word prediction](#next-word-prediction)) |
 | `swipecollect/SwipeCollector.kt`, `SwipeCollectActivity.kt` | Collector mode: prompts sentences (`assets/swipe_collect/sentences_de.txt`), logs swipes and key rectangles to JSONL |
 | `swipecollect/UsageLog.kt`, `UsageLogActivity.kt` | Opt-in usage log of normal typing (see below), and its settings page (switch, share, delete) |
 | `app/src/test/.../SwipeDecoderGoldenTest.kt` | JVM unit test against `golden.json` |
@@ -228,14 +241,47 @@ words the decoder is unchanged, so the golden test still applies.
 
 `LatinLanguageProvider.suggest` (FlorisBoard's stock provider, empty upstream) asks
 `NeuralGlide.complete` for the composing word when the subtype is German. `SwipeDecoder.complete`
-walks the key-sequence trie to the typed prefix and takes the 40 most frequent words below it
+walks the key-sequence trie to the typed prefix and takes the 20 most frequent words below it
 (`LexiconTrie.topWordsUnder`, best-first over per-node subtree maxima), plus matching user words. It
 keeps words whose folded spelling starts with the folded input, so "scho" also offers "schön"; a
 typed umlaut must match exactly. Then it applies the typed case and ranks by the language model given
-the text before the word, plus the user-word bonus. A request overtaken by a newer keystroke skips
-the LM. It needs the composing region, i.e. the "Suggestions" switch on. Glide alternatives take
-precedence in the bar (`NlpManager.assembleCandidates`). Desktop JVM: about 20–45 ms per keystroke
-with the shortlist of 40 (`completionShortlist`). This part is Kotlin-only and not covered by Python parity.
+the text before the word, plus the user-word bonus. A request overtaken by a newer keystroke or
+a swipe skips the LM. The LM scores of one word's earlier keystrokes are
+kept (`completionLmScores`), so only words new to the shortlist are scored. It needs the composing
+region, i.e. the "Suggestions" switch on. Glide alternatives take precedence in the bar
+(`NlpManager.assembleCandidates`). The shortlist size is `completionShortlist` (40 until 2026-12-01,
+then about 20–45 ms per keystroke on the desktop JVM). This part is Kotlin-only and not covered by
+Python parity.
+
+Power: the thread counts of the two ONNX sessions and whether their worker threads spin between
+runs (`session.intra_op.allow_spinning`) are settings under Swipe typing & gestures
+(`prefs.glide.neuralLmThreads`, `neuralEncoderThreads`, `neuralThreadSpinning`; defaults 2, 2, off;
+before 2026-12-01 fixed at 4, 2, on). A change rebuilds only the sessions
+(`NeuralGlide.onThreadSettingsChanged`) and is noted in `timing.log`. `timing.log` is written in batches
+(8 KB, 60 s, or when the keyboard closes); its first line per start names the thread settings, and
+`complete` lines carry `scored=` (words the LM scored for that keystroke).
+
+### Next-word prediction
+
+When no word is being typed (after a space or line break, or right after a word picked from the bar),
+the bar shows the words the language model expects next instead of the quick actions.
+`SwipeDecoder.predictNext` lets the model read the text before the cursor once
+(`LanguageModel.start`), takes the 8 most likely word-starting tokens from its next-token output
+`last_lp`, looks up the 3 most frequent words that begin with each (`wordsByFirstToken`, built at
+load from the 20,000 most frequent listed words, plus capitalised forms of the first 3,000 for
+sentence starts) and scores those words in full on the cached context (`scoreAfter`), plus the
+user-word bonus. Desktop JVM, one thread: 60–120 ms.
+
+It needs a model bundle whose `lm.onnx` has the `last_lp` output: **v4n** or later.
+`scripts/add_next_token_output.py export/neural_v4s export/neural_v4n` adds it to an older bundle
+without re-exporting (the other outputs stay bit-identical, so `golden.json` still applies); new
+exports have it. With an older bundle the app works as before and predicts nothing.
+
+Predictions are only made in ordinary text fields with suggestions on
+(`NlpManager.isNextWordPredictionAllowed`), with text before the cursor, and not inside a word or
+with a selection (`LatinLanguageProvider.predictNextWord`). Swipe alternatives keep precedence
+right after a swipe. A tapped prediction (`NextWordCandidate`) is not added to the user dictionary.
+Kotlin-only; `NextWordTest` checks it against the bundled model.
 
 UI strings of the fork are in `res/values/strings_swipe.xml` (English) and
 `res/values-de/strings_swipe.xml` (German).

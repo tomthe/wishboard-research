@@ -73,7 +73,9 @@ class LMStepExport(nn.Module):
     every candidate word, instead of re-reading the context once per candidate.
     ids [B, L]; past_k, past_v [layers, heads, P, head_dim] (shared by the batch, P may be 0)
     -> next_lp [B, L]: log P(ids[:, j+1] | ...) (last column is meaningless), end_lp [B, L]: log P(a word ends
-       after position j), k, v [layers, B, heads, L, head_dim] of the new tokens.
+       after position j), k, v [layers, B, heads, L, head_dim] of the new tokens,
+       last_lp [B, V]: log P(next token | everything up to the last position) for every token; the phone
+       predicts the next word from it (scripts/add_next_token_output.py adds it to older bundles).
     """
 
     def __init__(self, lm, end_mask):
@@ -103,7 +105,7 @@ class LMStepExport(nn.Module):
         logp = F.log_softmax(lm.head(lm.ln(x)), -1)
         next_lp = logp.gather(2, torch.roll(ids, -1, 1).unsqueeze(-1)).squeeze(-1)
         end_lp = torch.logsumexp(logp + self.end_bias, -1)
-        return next_lp, end_lp, torch.stack(ks), torch.stack(vs)
+        return next_lp, end_lp, torch.stack(ks), torch.stack(vs), logp[:, -1]
 
 
 def shrink_onnx(path, min_elems=50_000):
@@ -353,9 +355,9 @@ def main():
     lm_x = LMStepExport(lm, scorer.end).eval()
     heads, hd, layers = lk["heads"], lk["d"] // lk["heads"], lk["layers"]
     torch.onnx.export(lm_x, (torch.randint(0, lk["vocab"], (3, 5)), torch.randn(layers, heads, 4, hd), torch.randn(layers, heads, 4, hd)),
-                      str(out / "lm.onnx"), input_names=["ids", "past_k", "past_v"], output_names=["next_lp", "end_lp", "k", "v"],
+                      str(out / "lm.onnx"), input_names=["ids", "past_k", "past_v"], output_names=["next_lp", "end_lp", "k", "v", "last_lp"],
                       dynamic_axes={"ids": {0: "B", 1: "L"}, "past_k": {2: "P"}, "past_v": {2: "P"}, "next_lp": {0: "B", 1: "L"},
-                                    "end_lp": {0: "B", 1: "L"}, "k": {1: "B", 3: "L"}, "v": {1: "B", 3: "L"}},
+                                    "end_lp": {0: "B", 1: "L"}, "k": {1: "B", 3: "L"}, "v": {1: "B", 3: "L"}, "last_lp": {0: "B"}},
                       opset_version=17, dynamo=False)
     if args.shrink:
         print("lm.onnx: removed %d duplicate tables, stored %d tables as float16" % shrink_onnx(out / "lm.onnx"))
@@ -371,13 +373,14 @@ def main():
         ref_end = torch.logsumexp(logp[:, C - 1:] + lm_x.end_bias, -1).numpy()          # after 0..L candidate tokens
         # phone procedure: context except its last token once, then [last context token, candidate...] with the cache
         if C > 1:
-            _, _, k, v = lm_s.run(None, {"ids": ctx[:, :-1].numpy(), "past_k": empty, "past_v": empty})
+            _, _, k, v, _ = lm_s.run(None, {"ids": ctx[:, :-1].numpy(), "past_k": empty, "past_v": empty})
             pk, pv = k[:, 0], v[:, 0]
         else:
             pk, pv = empty, empty
         seq = torch.cat([ctx[:, -1:].expand(B, -1), cand], 1).numpy()
-        nxt, end, _, _ = lm_s.run(None, {"ids": seq, "past_k": pk, "past_v": pv})
-        worst = max(worst, float(np.abs(nxt[:, :L] - ref_tok).max()), float(np.abs(end - ref_end).max()))
+        nxt, end, _, _, last = lm_s.run(None, {"ids": seq, "past_k": pk, "past_v": pv})
+        worst = max(worst, float(np.abs(nxt[:, :L] - ref_tok).max()), float(np.abs(end - ref_end).max()),
+                    float(np.abs(last - logp[:, -1].numpy()).max()))
     print(f"lm.onnx: {(out / 'lm.onnx').stat().st_size / 1e6:.1f} MB, max |log-prob difference| cached step vs plain PyTorch model {worst:.2e}")
 
     # ---------------- tokenizer
