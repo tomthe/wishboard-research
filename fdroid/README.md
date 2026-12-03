@@ -1,0 +1,26 @@
+# F-Droid recipe for WishBoard-German
+
+`de.tomthe.wishboard.german.yml` goes into fdroiddata as `metadata/de.tomthe.wishboard.german.yml`.
+fdroiddata's CI runs `fdroid rewritemeta`, which removes comments, so notes about the recipe live here.
+
+- Based on FlorisBoard's recipe (`metadata/dev.patrickgold.florisboard.yml`, build 0.5.2), adapted to
+  v0.6.0-alpha02's toolchain (`gradle/tools.versions.toml`: NDK 26.1.10909125 = r26b, CMake 4.0.2,
+  Rust 1.83.0) and to the model download.
+- Release tags in the app repo are `german-v<version>` (first: `german-v0.1.0`), because the repo also
+  holds FlorisBoard's own `v0.x` tags; `UpdateCheckMode` only looks at `german-v` tags. The build entry
+  pins the tag's commit hash, as fdroiddata prefers.
+- The prebuild step `fetch-model.sh` downloads the decoder model bundle named in `model.properties`
+  (a release asset of wishboard-research) and checks its SHA-256.
+- Review questions to expect: (a) the model download during the build; if refused, commit the model zip
+  to the app repo or a separate repo used as a srclib; (b) onnxruntime-android, a prebuilt AAR with
+  native libraries from Maven Central (MIT).
+- Training data (see MODEL_CARD.md): Leipzig download corpora are CC BY, Tatoeba CC BY 2.0 FR, FUTO MIT.
+  OpenSubtitles (LM only) has no clear licence: say so in the merge request; if F-Droid insists, retrain
+  the LM without it (decided 2026-12-03).
+- `scanignore` covers the downloaded model folder: the scanner flags `lexicon.bin` as a binary. Explain
+  in the merge request what the files are and how they are made; an alternative that reviewers may
+  prefer is building `lexicon.bin` from a text word list during the build.
+
+Local test (Linux, fdroidserver): copy the yml into `metadata/` of an fdroiddata checkout, then
+`fdroid lint de.tomthe.wishboard.german`, `fdroid rewritemeta de.tomthe.wishboard.german` (must not
+change the file) and `fdroid build -v -l de.tomthe.wishboard.german`.
