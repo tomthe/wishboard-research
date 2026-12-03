@@ -6,7 +6,7 @@ fdroiddata's CI runs `fdroid rewritemeta`, which removes comments, so notes abou
 - Based on FlorisBoard's recipe (`metadata/dev.patrickgold.florisboard.yml`, build 0.5.2), adapted to
   v0.6.0-alpha02's toolchain (`gradle/tools.versions.toml`: NDK 26.1.10909125 = r26b, CMake 4.0.2,
   Rust 1.83.0) and to the model download.
-- Release tags in the app repo are `german-v<version>` (first: `german-v0.1.0`), because the repo also
+- Release tags in the app repo are `german-v<version>` (`german-v0.1.0`, `german-v0.1.1`; only the newest goes into the first submission), because the repo also
   holds FlorisBoard's own `v0.x` tags; `UpdateCheckMode` only looks at `german-v` tags. The build entry
   pins the tag's commit hash, as fdroiddata prefers.
 - The prebuild step `fetch-model.sh` downloads the decoder model bundle named in `model.properties`
