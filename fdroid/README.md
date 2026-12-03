@@ -16,7 +16,7 @@ fdroiddata's CI runs `fdroid rewritemeta`, which removes comments, so notes abou
   native libraries from Maven Central (MIT).
 - Training data (see MODEL_CARD.md): Leipzig download corpora are CC BY, Tatoeba CC BY 2.0 FR, FUTO MIT.
   OpenSubtitles (LM only) has no clear licence: say so in the merge request; if F-Droid insists, retrain
-  the LM without it (decided 2026-12-03).
+  the LM without it.
 - `scanignore` covers the downloaded model folder: the scanner flags `lexicon.bin` as a binary. Explain
   in the merge request what the files are and how they are made; an alternative that reviewers may
   prefer is building `lexicon.bin` from a text word list during the build.

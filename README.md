@@ -7,7 +7,7 @@ I might add other languages in the future.
 
 This repository contains the data creation and model training code. The [other repository](https://github.com/tomthe/wishboard) contains the actual app.
 
-Disclaimer: This repository contains mostly AI-written code!
+Disclaimer: The code written on top of FlorisBoard is mostly AI-written!
 
 
 # AI-readme
