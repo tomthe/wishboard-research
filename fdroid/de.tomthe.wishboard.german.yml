@@ -11,9 +11,9 @@ RepoType: git
 Repo: https://github.com/tomthe/wishboard
 
 Builds:
-  - versionName: 0.1.1
-    versionCode: 2
-    commit: 1a5e97dbf469b5d01185542a0800c66fa4133c81
+  - versionName: 0.1.2
+    versionCode: 31
+    commit: b0a5af82870ba7ca00cd4353ae19c45fa588ca93
     subdir: app
     gradle:
       - german
@@ -27,9 +27,73 @@ Builds:
     scanignore:
       - app/src/german/assets/swipe_neural
     ndk: r26b
+    gradleprops:
+      - targetAbi=armeabi-v7a
+
+  - versionName: 0.1.2
+    versionCode: 32
+    commit: b0a5af82870ba7ca00cd4353ae19c45fa588ca93
+    subdir: app
+    gradle:
+      - german
+    srclibs:
+      - rustup@1.27.1
+    prebuild:
+      - sdkmanager 'cmake;4.0.2'
+      - $$rustup$$/rustup-init.sh -y --default-toolchain 1.83.0
+      - source $HOME/.cargo/env
+      - cd .. && bash fetch-model.sh
+    scanignore:
+      - app/src/german/assets/swipe_neural
+    ndk: r26b
+    gradleprops:
+      - targetAbi=arm64-v8a
+
+  - versionName: 0.1.2
+    versionCode: 33
+    commit: b0a5af82870ba7ca00cd4353ae19c45fa588ca93
+    subdir: app
+    gradle:
+      - german
+    srclibs:
+      - rustup@1.27.1
+    prebuild:
+      - sdkmanager 'cmake;4.0.2'
+      - $$rustup$$/rustup-init.sh -y --default-toolchain 1.83.0
+      - source $HOME/.cargo/env
+      - cd .. && bash fetch-model.sh
+    scanignore:
+      - app/src/german/assets/swipe_neural
+    ndk: r26b
+    gradleprops:
+      - targetAbi=x86
+
+  - versionName: 0.1.2
+    versionCode: 34
+    commit: b0a5af82870ba7ca00cd4353ae19c45fa588ca93
+    subdir: app
+    gradle:
+      - german
+    srclibs:
+      - rustup@1.27.1
+    prebuild:
+      - sdkmanager 'cmake;4.0.2'
+      - $$rustup$$/rustup-init.sh -y --default-toolchain 1.83.0
+      - source $HOME/.cargo/env
+      - cd .. && bash fetch-model.sh
+    scanignore:
+      - app/src/german/assets/swipe_neural
+    ndk: r26b
+    gradleprops:
+      - targetAbi=x86_64
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^german-v[\d.]+$
+VercodeOperation:
+  - 10 * %c + 1
+  - 10 * %c + 2
+  - 10 * %c + 3
+  - 10 * %c + 4
 UpdateCheckData: gradle.properties|projectVersionCode=(\d+)|.|projectVersionName=([\d.]+)
-CurrentVersion: 0.1.1
-CurrentVersionCode: 2
+CurrentVersion: 0.1.2
+CurrentVersionCode: 34
