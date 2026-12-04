@@ -11,15 +11,16 @@ RepoType: git
 Repo: https://github.com/tomthe/wishboard
 
 Builds:
-  - versionName: 0.1.3
-    versionCode: 41
-    commit: 9ee28d0c488894847800962c1485b9606772b4cd
+  - versionName: 0.1.4
+    versionCode: 51
+    commit: d61b165daab1f01ae26b152a86bad8b97ee07123
     subdir: app
     sudo:
       - apt-get update
       - apt-get install -y gcc libc6-dev
     gradle:
       - german
+    binary: https://github.com/tomthe/wishboard/releases/download/german-v%v/wishboard-german-%v-armeabi-v7a.apk
     srclibs:
       - rustup@1.27.1
     prebuild:
@@ -33,15 +34,16 @@ Builds:
     gradleprops:
       - targetAbi=armeabi-v7a
 
-  - versionName: 0.1.3
-    versionCode: 42
-    commit: 9ee28d0c488894847800962c1485b9606772b4cd
+  - versionName: 0.1.4
+    versionCode: 52
+    commit: d61b165daab1f01ae26b152a86bad8b97ee07123
     subdir: app
     sudo:
       - apt-get update
       - apt-get install -y gcc libc6-dev
     gradle:
       - german
+    binary: https://github.com/tomthe/wishboard/releases/download/german-v%v/wishboard-german-%v-arm64-v8a.apk
     srclibs:
       - rustup@1.27.1
     prebuild:
@@ -55,15 +57,16 @@ Builds:
     gradleprops:
       - targetAbi=arm64-v8a
 
-  - versionName: 0.1.3
-    versionCode: 43
-    commit: 9ee28d0c488894847800962c1485b9606772b4cd
+  - versionName: 0.1.4
+    versionCode: 53
+    commit: d61b165daab1f01ae26b152a86bad8b97ee07123
     subdir: app
     sudo:
       - apt-get update
       - apt-get install -y gcc libc6-dev
     gradle:
       - german
+    binary: https://github.com/tomthe/wishboard/releases/download/german-v%v/wishboard-german-%v-x86.apk
     srclibs:
       - rustup@1.27.1
     prebuild:
@@ -77,15 +80,16 @@ Builds:
     gradleprops:
       - targetAbi=x86
 
-  - versionName: 0.1.3
-    versionCode: 44
-    commit: 9ee28d0c488894847800962c1485b9606772b4cd
+  - versionName: 0.1.4
+    versionCode: 54
+    commit: d61b165daab1f01ae26b152a86bad8b97ee07123
     subdir: app
     sudo:
       - apt-get update
       - apt-get install -y gcc libc6-dev
     gradle:
       - german
+    binary: https://github.com/tomthe/wishboard/releases/download/german-v%v/wishboard-german-%v-x86_64.apk
     srclibs:
       - rustup@1.27.1
     prebuild:
@@ -107,5 +111,5 @@ VercodeOperation:
   - 10 * %c + 3
   - 10 * %c + 4
 UpdateCheckData: gradle.properties|projectVersionCode=(\d+)|.|projectVersionName=([\d.]+)
-CurrentVersion: 0.1.3
-CurrentVersionCode: 44
+CurrentVersion: 0.1.4
+CurrentVersionCode: 54

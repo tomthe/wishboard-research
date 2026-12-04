@@ -14,7 +14,19 @@ fdroiddata's CI runs `fdroid rewritemeta`, which removes comments, so notes abou
   (armeabi-v7a 1, arm64-v8a 2, x86 3, x86_64 4); `VercodeOperation` does the same for auto-updates. Each
   APK carries ONNX Runtime for its own ABI. Native libraries are stored compressed.
 - Changelogs: F-Droid shows `changelogs/<CurrentVersionCode>.txt`, i.e. the x86_64 code (10 * code + 4),
-  e.g. `44.txt` for 0.1.3.
+  e.g. `54.txt` for 0.1.4.
+- CI build server: `sudo` installs `gcc libc6-dev`, because Rust build scripts (proc-macro2, thiserror)
+  need a host C compiler and the buildserver installs without recommended packages.
+- Reproducible builds (since 0.1.4): F-Droid builds from source, copies the developer's signature from
+  the GitHub release APK (`binary:` per build block) onto its own build and publishes it only if that
+  verifies; `AllowedAPKSigningKeys` pins the release certificate. Two things make the build reproducible:
+  `lib/native/src/main/rust/CMakeLists.txt` remaps the cargo home and repo root in Rust paths
+  (`--remap-path-prefix`), and `release-signed.sh` signs with `apksigner --alignment-preserved`.
+  Checked 2026-12-04: two `fdroid build`s with different HOME and checkout path give the same APK, and
+  `common.verify_apks` accepts a signed APK against the other build.
+- Releasing: bump `projectVersionCode`/`projectVersionName`, add `changelogs/<10*code+4>.txt`, commit,
+  update the recipe (versions, commit), run `bash release-signed.sh` in WSL, tag `german-v<version>`,
+  upload the four `wishboard-german-<version>-<abi>.apk` to the GitHub release of that tag.
 - The prebuild step `fetch-model.sh` downloads the decoder model bundle named in `model.properties`
   (a release asset of wishboard-research) and checks its SHA-256.
 - Review questions to expect: (a) the model download during the build; if refused, commit the model zip
