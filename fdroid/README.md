@@ -14,7 +14,7 @@ fdroiddata's CI runs `fdroid rewritemeta`, which removes comments, so notes abou
   (armeabi-v7a 1, arm64-v8a 2, x86 3, x86_64 4); `VercodeOperation` does the same for auto-updates. Each
   APK carries ONNX Runtime for its own ABI. Native libraries are stored compressed.
 - Changelogs: F-Droid shows `changelogs/<CurrentVersionCode>.txt`, i.e. the x86_64 code (10 * code + 4),
-  e.g. `34.txt` for 0.1.2.
+  e.g. `44.txt` for 0.1.3.
 - The prebuild step `fetch-model.sh` downloads the decoder model bundle named in `model.properties`
   (a release asset of wishboard-research) and checks its SHA-256.
 - Review questions to expect: (a) the model download during the build; if refused, commit the model zip

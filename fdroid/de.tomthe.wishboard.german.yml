@@ -11,9 +11,9 @@ RepoType: git
 Repo: https://github.com/tomthe/wishboard
 
 Builds:
-  - versionName: 0.1.2
-    versionCode: 31
-    commit: b0a5af82870ba7ca00cd4353ae19c45fa588ca93
+  - versionName: 0.1.3
+    versionCode: 41
+    commit: 9ee28d0c488894847800962c1485b9606772b4cd
     subdir: app
     gradle:
       - german
@@ -30,9 +30,9 @@ Builds:
     gradleprops:
       - targetAbi=armeabi-v7a
 
-  - versionName: 0.1.2
-    versionCode: 32
-    commit: b0a5af82870ba7ca00cd4353ae19c45fa588ca93
+  - versionName: 0.1.3
+    versionCode: 42
+    commit: 9ee28d0c488894847800962c1485b9606772b4cd
     subdir: app
     gradle:
       - german
@@ -49,9 +49,9 @@ Builds:
     gradleprops:
       - targetAbi=arm64-v8a
 
-  - versionName: 0.1.2
-    versionCode: 33
-    commit: b0a5af82870ba7ca00cd4353ae19c45fa588ca93
+  - versionName: 0.1.3
+    versionCode: 43
+    commit: 9ee28d0c488894847800962c1485b9606772b4cd
     subdir: app
     gradle:
       - german
@@ -68,9 +68,9 @@ Builds:
     gradleprops:
       - targetAbi=x86
 
-  - versionName: 0.1.2
-    versionCode: 34
-    commit: b0a5af82870ba7ca00cd4353ae19c45fa588ca93
+  - versionName: 0.1.3
+    versionCode: 44
+    commit: 9ee28d0c488894847800962c1485b9606772b4cd
     subdir: app
     gradle:
       - german
@@ -95,5 +95,5 @@ VercodeOperation:
   - 10 * %c + 3
   - 10 * %c + 4
 UpdateCheckData: gradle.properties|projectVersionCode=(\d+)|.|projectVersionName=([\d.]+)
-CurrentVersion: 0.1.2
-CurrentVersionCode: 34
+CurrentVersion: 0.1.3
+CurrentVersionCode: 44
