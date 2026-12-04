@@ -15,6 +15,9 @@ Builds:
     versionCode: 41
     commit: 9ee28d0c488894847800962c1485b9606772b4cd
     subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y gcc
     gradle:
       - german
     srclibs:
@@ -23,7 +26,7 @@ Builds:
       - sdkmanager 'cmake;4.0.2'
       - $$rustup$$/rustup-init.sh -y --default-toolchain 1.83.0
       - source $HOME/.cargo/env
-      - cd .. && bash fetch-model.sh
+      - bash ../fetch-model.sh
     scanignore:
       - app/src/german/assets/swipe_neural
     ndk: r26b
@@ -34,6 +37,9 @@ Builds:
     versionCode: 42
     commit: 9ee28d0c488894847800962c1485b9606772b4cd
     subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y gcc
     gradle:
       - german
     srclibs:
@@ -42,7 +48,7 @@ Builds:
       - sdkmanager 'cmake;4.0.2'
       - $$rustup$$/rustup-init.sh -y --default-toolchain 1.83.0
       - source $HOME/.cargo/env
-      - cd .. && bash fetch-model.sh
+      - bash ../fetch-model.sh
     scanignore:
       - app/src/german/assets/swipe_neural
     ndk: r26b
@@ -53,6 +59,9 @@ Builds:
     versionCode: 43
     commit: 9ee28d0c488894847800962c1485b9606772b4cd
     subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y gcc
     gradle:
       - german
     srclibs:
@@ -61,7 +70,7 @@ Builds:
       - sdkmanager 'cmake;4.0.2'
       - $$rustup$$/rustup-init.sh -y --default-toolchain 1.83.0
       - source $HOME/.cargo/env
-      - cd .. && bash fetch-model.sh
+      - bash ../fetch-model.sh
     scanignore:
       - app/src/german/assets/swipe_neural
     ndk: r26b
@@ -72,6 +81,9 @@ Builds:
     versionCode: 44
     commit: 9ee28d0c488894847800962c1485b9606772b4cd
     subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y gcc
     gradle:
       - german
     srclibs:
@@ -80,7 +92,7 @@ Builds:
       - sdkmanager 'cmake;4.0.2'
       - $$rustup$$/rustup-init.sh -y --default-toolchain 1.83.0
       - source $HOME/.cargo/env
-      - cd .. && bash fetch-model.sh
+      - bash ../fetch-model.sh
     scanignore:
       - app/src/german/assets/swipe_neural
     ndk: r26b
